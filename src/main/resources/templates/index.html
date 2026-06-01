@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Streaming Platform</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="mb-0">LAN Synchronized Streaming Platform</h1>
+        <span class="badge bg-primary fs-6" th:text="'Host IP: ' + ${hostIp}">Host IP</span>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Upload Video</h4>
+        </div>
+        <div class="card-body">
+            <form id="uploadForm" enctype="multipart/form-data" class="row g-3">
+                <div class="col-md-8">
+                    <input type="file" name="file" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">Upload</button>
+                </div>
+            </form>
+            <div id="uploadStatus" class="mt-3 text-primary fw-semibold"></div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h4 class="mb-0">Video Library</h4>
+        </div>
+        <div class="card-body table-responsive">
+            <table id="videoTable" class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                <tr>
+                    <th>Video ID</th>
+                    <th>Original Name</th>
+                    <th>Status</th>
+                    <th>Upload Time</th>
+                    <th>Create Room</th>
+                    <th>Delete</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="video : ${videos}" th:attr="data-status=${video.status}">
+                    <td th:text="${video.videoId}"></td>
+                    <td th:text="${video.originalName}"></td>
+                    <td>
+                        <span class="badge"
+                              th:classappend="${video.status.name() == 'READY'} ? ' bg-success' :
+                                              (${video.status.name() == 'PROCESSING'} ? ' bg-warning text-dark' : ' bg-danger')"
+                              th:text="${video.status}">
+                        </span>
+                    </td>
+                    <td th:text="${video.uploadTime}"></td>
+                    <td>
+                        <form th:action="@{/rooms/create}" method="post" class="d-flex gap-2">
+                            <input type="hidden" name="videoId" th:value="${video.videoId}">
+                            <input type="text" name="password" class="form-control" placeholder="Optional password">
+                            <button type="submit"
+                                    class="btn btn-primary"
+                                    th:disabled="${video.status.name() != 'READY'}">
+                                Create Room
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        <form th:action="@{'/videos/' + ${video.videoId} + '/delete'}" method="post">
+                            <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(videos)}">
+                    <td colspan="6" class="text-center text-muted">No videos found yet.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h4 class="mb-0">Active Rooms</h4>
+        </div>
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-secondary">
+                <tr>
+                    <th>Room ID</th>
+                    <th>Video Name</th>
+                    <th>Playback Time</th>
+                    <th>State</th>
+                    <th>Join Link</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="room : ${rooms}">
+                    <td th:text="${room.roomId}"></td>
+                    <td th:text="${room.video.originalName}"></td>
+                    <td th:text="${room.playbackTime}"></td>
+                    <td th:text="${room.state}"></td>
+                    <td>
+                        <a th:href="@{'/join/' + ${room.roomId}}" class="btn btn-outline-primary btn-sm">Join</a>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(rooms)}">
+                    <td colspan="5" class="text-center text-muted">No active rooms.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script th:src="@{/js/upload.js}"></script>
+</body>
+</html>

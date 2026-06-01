@@ -1,0 +1,37 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+video {
+    background: black;
+    border-radius: 8px;
+    display: block;
+}
+
+.card {
+    border-radius: 12px;
+}
+
+table td, table th {
+    vertical-align: middle;
+}
+
+.chat-box {
+    height: 60vh;
+    overflow-y: auto;
+    background: #1f1f1f;
+    border: 1px solid #555;
+    border-radius: 8px;
+    padding: 10px;
+}
+
+.chat-message {
+    background: #2b2b2b;
+    color: white;
+}
+
+@media (max-width: 991px) {
+    .chat-box {
+        height: 300px;
+    }
+}
